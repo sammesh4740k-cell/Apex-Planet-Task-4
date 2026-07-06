@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Application</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="main-header">
+        <nav class="main-nav">
+            <h1>To-Do List Application</h1>
+            <ul class="nav-links">
+                <li><a href="index.html" class="nav-link">Back to Main</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <section class="section">
+            <h2>Manage Your Tasks</h2>
+            <p>Add, edit, delete, and track your tasks with this simple yet powerful to-do application.</p>
+        </section>
+
+        <section class="todo-container">
+            <div class="todo-input-section">
+                <input type="text" id="todo-input" placeholder="Enter a new task..." aria-label="New task input">
+                <button class="btn" id="add-btn">Add Task</button>
+            </div>
+
+            <div class="todo-search">
+                <input type="text" id="search-input" placeholder="Search tasks..." aria-label="Search tasks">
+            </div>
+
+            <div class="todo-filters">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="pending">Pending</button>
+                <button class="filter-btn" data-filter="completed">Completed</button>
+            </div>
+
+            <ul class="todo-list" id="todo-list">
+                <!-- Tasks will be dynamically loaded here -->
+            </ul>
+
+            <div class="todo-stats" id="todo-stats">
+                <!-- Stats will be displayed here -->
+            </div>
+
+            <div class="clear-completed">
+                <button class="btn btn-danger" id="clear-completed">Clear Completed</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <p>&copy; 2024 To-Do List Application. Built with HTML5, CSS3, and Vanilla JavaScript.</p>
+    </footer>
+
+    <script>
+        // Todo Application with Local Storage
+        const STORAGE_KEY = 'todo-app-tasks';
+
+        // State
+        let tasks = [];
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        // DOM Elements
+        const todoInput = document.getElementById('todo-input');
+        const addBtn = document.getElementById('add-btn');
+        const searchInput = document.getElementById('search-input');
+        const todoList = document.getElementById('todo-list');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const clearCompletedBtn = document.getElementById('clear-completed');
+        const todoStats = document.getElementById('todo-stats');
+
+        // Load tasks from Local Storage
+        function loadTasks() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                tasks = JSON.parse(stored);
+            }
+        }
+
+        // Save tasks to Local Storage
+        function saveTasks() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        }
+
+        // Generate unique ID
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // Add new task
+        function addTask() {
+            const text = todoInput.value.trim();
+            
+            if (!text) {
+                todoInput.focus();
+                return;
+            }
+
+            const newTask = {
+                id: generateId(),
+                text: text,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            tasks.unshift(newTask);
+            saveTasks();
+            renderTasks();
+            todoInput.value = '';
+            todoInput.focus();
+        }
+
+        // Delete task
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            saveTasks();
+            renderTasks();
+        }
+
+        // Toggle task completion
+        function toggleTask(id) {
+            tasks = tasks.map(task => 
+                task.id === id ? { ...task, completed: !task.completed } : task
+            );
+            saveTasks();
+            renderTasks();
+        }
+
+        // Edit task
+        function editTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            const taskElement = document.querySelector(`[data-id="${id}"] .todo-text`);
+            const currentText = task.text;
+            
+            taskElement.contentEditable = true;
+            taskElement.classList.add('editing');
+            taskElement.focus();
+
+            // Select all text
+            const range = document.createRange();
+            range.selectNodeContents(taskElement);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+
+            // Save on blur or Enter key
+            function saveEdit() {
+                const newText = taskElement.textContent.trim();
+                
+                if (newText && newText !== currentText) {
+                    tasks = tasks.map(t => 
+                        t.id === id ? { ...t, text: newText } : t
+                    );
+                    saveTasks();
+                } else if (!newText) {
+                    // Revert if empty
+                    taskElement.textContent = currentText;
+                }
+                
+                taskElement.contentEditable = false;
+                taskElement.classList.remove('editing');
+                renderTasks();
+            }
+
+            taskElement.addEventListener('blur', saveEdit, { once: true });
+            taskElement.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    taskElement.blur();
+                } else if (e.key === 'Escape') {
+                    taskElement.textContent = currentText;
+                    taskElement.blur();
+                }
+            });
+        }
+
+        // Clear completed tasks
+        function clearCompleted() {
+            tasks = tasks.filter(task => !task.completed);
+            saveTasks();
+            renderTasks();
+        }
+
+        // Filter tasks
+        function filterTasks() {
+            let filtered = tasks;
+
+            // Apply search filter
+            if (searchQuery) {
+                filtered = filtered.filter(task => 
+                    task.text.toLowerCase().includes(searchQuery.toLowerCase())
+                );
+            }
+
+            // Apply status filter
+            switch (currentFilter) {
+                case 'completed':
+                    filtered = filtered.filter(task => task.completed);
+                    break;
+                case 'pending':
+                    filtered = filtered.filter(task => !task.completed);
+                    break;
+                case 'all':
+                default:
+                    // No filter
+                    break;
+            }
+
+            return filtered;
+        }
+
+        // Render tasks
+        function renderTasks() {
+            const filteredTasks = filterTasks();
+            
+            if (filteredTasks.length === 0) {
+                todoList.innerHTML = `
+                    <li style="text-align: center; padding: 2rem; color: var(--light-text);">
+                        ${tasks.length === 0 ? 'No tasks yet. Add your first task above!' : 'No tasks match your filter.'}
+                    </li>
+                `;
+            } else {
+                todoList.innerHTML = filteredTasks.map(task => `
+                    <li class="todo-item ${task.completed ? 'completed' : ''}" data-id="${task.id}">
+                        <input 
+                            type="checkbox" 
+                            class="todo-checkbox" 
+                            ${task.completed ? 'checked' : ''} 
+                            aria-label="Mark task as completed"
+                            onchange="toggleTask('${task.id}')"
+                        >
+                        <span class="todo-text">${escapeHtml(task.text)}</span>
+                        <div class="todo-actions">
+                            <button class="edit-btn" onclick="editTask('${task.id}')" aria-label="Edit task">Edit</button>
+                            <button class="delete-btn" onclick="deleteTask('${task.id}')" aria-label="Delete task">Delete</button>
+                        </div>
+                    </li>
+                `).join('');
+            }
+
+            updateStats();
+        }
+
+        // Update statistics
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const pending = total - completed;
+
+            todoStats.innerHTML = `
+                <span>Total: ${total}</span> | 
+                <span>Completed: ${completed}</span> | 
+                <span>Pending: ${pending}</span>
+            `;
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Event Listeners
+        addBtn.addEventListener('click', addTask);
+
+        todoInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderTasks();
+        });
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderTasks();
+            });
+        });
+
+        clearCompletedBtn.addEventListener('click', clearCompleted);
+
+        // Initialize
+        loadTasks();
+        renderTasks();
+    </script>
+</body>
+</html>

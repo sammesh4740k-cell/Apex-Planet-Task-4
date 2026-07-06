@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Listing Page</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="main-header">
+        <nav class="main-nav">
+            <h1>Product Listing</h1>
+            <ul class="nav-links">
+                <li><a href="index.html" class="nav-link">Back to Main</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <section class="section">
+            <h2>Product Catalog</h2>
+            <p>Browse our collection of products with advanced filtering and sorting options.</p>
+        </section>
+
+        <section class="product-container">
+            <div class="product-filters">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="search">Search Products</label>
+                        <input type="text" id="search" placeholder="Search by name...">
+                    </div>
+                    <div class="filter-group">
+                        <label for="category">Category</label>
+                        <select id="category">
+                            <option value="all">All Categories</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="clothing">Clothing</option>
+                            <option value="home">Home & Garden</option>
+                            <option value="sports">Sports & Outdoors</option>
+                            <option value="books">Books</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>Price Range</label>
+                        <div class="price-range">
+                            <input type="number" id="min-price" placeholder="Min" min="0" step="0.01">
+                            <span>to</span>
+                            <input type="number" id="max-price" placeholder="Max" min="0" step="0.01">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label for="min-rating">Minimum Rating</label>
+                        <select id="min-rating">
+                            <option value="0">All Ratings</option>
+                            <option value="1">1+ Stars</option>
+                            <option value="2">2+ Stars</option>
+                            <option value="3">3+ Stars</option>
+                            <option value="4">4+ Stars</option>
+                            <option value="5">5 Stars</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="sort">Sort By</label>
+                        <select id="sort">
+                            <option value="default">Default</option>
+                            <option value="price-asc">Price: Low to High</option>
+                            <option value="price-desc">Price: High to Low</option>
+                            <option value="name-asc">Name: A to Z</option>
+                            <option value="name-desc">Name: Z to A</option>
+                            <option value="rating-desc">Rating: High to Low</option>
+                            <option value="rating-asc">Rating: Low to High</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-secondary" id="reset-filters">Reset Filters</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="products-grid" id="products-grid">
+                <!-- Products will be dynamically loaded here -->
+            </div>
+
+            <div class="no-results" id="no-results" style="display: none;">
+                <p>No products match your current filters. Try adjusting your search criteria.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <p>&copy; 2024 Product Listing. Built with HTML5, CSS3, and Vanilla JavaScript.</p>
+    </footer>
+
+    <script>
+        // Product Data - 24 Sample Products
+        const products = [
+            {
+                id: 1,
+                name: "Wireless Bluetooth Headphones",
+                category: "electronics",
+                price: 79.99,
+                rating: 4.5,
+                image: "https://via.placeholder.com/400x300/2563eb/ffffff?text=Headphones",
+                description: "High-quality wireless headphones with noise cancellation and 30-hour battery life."
+            },
+            {
+                id: 2,
+                name: "Smart Watch Pro",
+                category: "electronics",
+                price: 299.99,
+                rating: 4.8,
+                image: "https://via.placeholder.com/400x300/2563eb/ffffff?text=Smart+Watch",
+                description: "Advanced smartwatch with health tracking, GPS, and water resistance."
+            },
+            {
+                id: 3,
+                name: "Laptop Stand Adjustable",
+                category: "electronics",
+                price: 45.00,
+                rating: 4.3,
+                image: "https://via.placeholder.com/400x300/2563eb/ffffff?text=Laptop+Stand",
+                description: "Ergonomic aluminum laptop stand with adjustable height and angle."
+            },
+            {
+                id: 4,
+                name: "Mechanical Keyboard RGB",
+                category: "electronics",
+                price: 129.99,
+                rating: 4.7,
+                image: "https://via.placeholder.com/400x300/2563eb/ffffff?text=Keyboard",
+                description: "Premium mechanical keyboard with RGB backlighting and cherry MX switches."
+            },
+            {
+                id: 5,
+                name: "Wireless Mouse Ergonomic",
+                category: "electronics",
+                price: 59.99,
+                rating: 4.4,
+                image: "https://via.placeholder.com/400x300/2563eb/ffffff?text=Mouse",
+                description: "Ergonomic wireless mouse with precision tracking and long battery life."
+            },
+            {
+                id: 6,
+                name: "Premium Cotton T-Shirt",
+                category: "clothing",
+                price: 29.99,
+                rating: 4.2,
+                image: "https://via.placeholder.com/400x300/10b981/ffffff?text=T-Shirt",
+                description: "100% organic cotton t-shirt with a comfortable fit and durable fabric."
+            },
+            {
+                id: 7,
+                name: "Denim Jeans Classic",
+                category: "clothing",
+                price: 69.99,
+                rating: 4.5,
+                image: "https://via.placeholder.com/400x300/10b981/ffffff?text=Jeans",
+                description: "Classic fit denim jeans made from premium stretch denim for comfort."
+            },
+            {
+                id: 8,
+                name: "Running Shoes Lightweight",
+                category: "clothing",
+                price: 89.99,
+                rating: 4.6,
+                image: "https://via.placeholder.com/400x300/10b981/ffffff?text=Running+Shoes",
+                description: "Lightweight running shoes with responsive cushioning and breathable mesh."
+            },
+            {
+                id: 9,
+                name: "Winter Jacket Waterproof",
+                category: "clothing",
+                price: 149.99,
+                rating: 4.7,
+                image: "https://via.placeholder.com/400x300/10b981/ffffff?text=Winter+Jacket",
+                description: "Waterproof winter jacket with insulation and adjustable hood."
+            },
+            {
+                id: 10,
+                name: "Casual Sneakers",
+                category: "clothing",
+                price: 54.99,
+                rating: 4.3,
+                image: "https://via.placeholder.com/400x300/10b981/ffffff?text=Sneakers",
+                description: "Comfortable casual sneakers perfect for everyday wear."
+            },
+            {
+                id: 11,
+                name: "Coffee Maker Automatic",
+                category: "home",
+                price: 199.99,
+                rating: 4.6,
+                image: "https://via.placeholder.com/400x300/f59e0b/ffffff?text=Coffee+Maker",
+                description: "Programmable coffee maker with thermal carafe and auto-shutoff."
+            },
+            {
+                id: 12,
+                name: "Air Purifier HEPA",
+                category: "home",
+                price: 249.99,
+                rating: 4.8,
+                image: "https://via.placeholder.com/400x300/f59e0b/ffffff?text=Air+Purifier",
+                description: "True HEPA air purifier covering up to 500 square feet."
+            },
+            {
+                id: 13,
+                name: "Desk Lamp LED",
+                category: "home",
+                price: 39.99,
+                rating: 4.4,
+                image: "https://via.placeholder.com/400x300/f59e0b/ffffff?text=Desk+Lamp",
+                description: "Adjustable LED desk lamp with multiple brightness levels and color temperatures."
+            },
+            {
+                id: 14,
+                name: "Plant Pot Set",
+                category: "home",
+                price: 34.99,
+                rating: 4.3,
+                image: "https://via.placeholder.com/400x300/f59e0b/ffffff?text=Plant+Pots",
+                description: "Set of 3 ceramic plant pots with drainage holes and saucers."
+            },
+            {
+                id: 15,
+                name: "Throw Blanket Soft",
+                category: "home",
+                price: 49.99,
+                rating: 4.5,
+                image: "https://via.placeholder.com/400x300/f59e0b/ffffff?text=Blanket",
+                description: "Ultra-soft microfiber throw blanket perfect for cozy nights."
+            },
+            {
+                id: 16,
+                name: "Yoga Mat Premium",
+                category: "sports",
+                price: 44.99,
+                rating: 4.6,
+                image: "https://via.placeholder.com/400x300/ef4444/ffffff?text=Yoga+Mat",
+                description: "Extra-thick yoga mat with non-slip surface and carrying strap."
+            },
+            {
+                id: 17,
+                name: "Dumbbell Set Adjustable",
+                category: "sports",
+                price: 179.99,
+                rating: 4.7,
+                image: "https://via.placeholder.com/400x300/ef4444/ffffff?text=Dumbbells",
+                description: "Adjustable dumbbell set with weight range from 5 to 52.5 pounds."
+            },
+            {
+                id: 18,
+                name: "Water Bottle Insulated",
+                category: "sports",
+                price: 29.99,
+                rating: 4.4,
+                image: "https://via.placeholder.com/400x300/ef4444/ffffff?text=Water+Bottle",
+                description: "Double-wall insulated water bottle keeps drinks cold for 24 hours."
+            },
+            {
+                id: 19,
+                name: "Resistance Bands Set",
+                category: "sports",
+                price: 24.99,
+                rating: 4.3,
+                image: "https://via.placeholder.com/400x300/ef4444/ffffff?text=Resistance+Bands",
+                description: "Set of 5 resistance bands with different tension levels."
+            },
+            {
+                id: 20,
+                name: "Fitness Tracker Band",
+                category: "sports",
+                price: 49.99,
+                rating: 4.2,
+                image: "https://via.placeholder.com/400x300/ef4444/ffffff?text=Fitness+Tracker",
+                description: "Fitness tracker with heart rate monitoring and sleep tracking."
+            },
+            {
+                id: 21,
+                name: "JavaScript Programming Guide",
+                category: "books",
+                price: 39.99,
+                rating: 4.8,
+                image: "https://via.placeholder.com/400x300/8b5cf6/ffffff?text=JS+Book",
+                description: "Comprehensive guide to modern JavaScript programming and best practices."
+            },
+            {
+                id: 22,
+                name: "Design Patterns Book",
+                category: "books",
+                price: 44.99,
+                rating: 4.7,
+                image: "https://via.placeholder.com/400x300/8b5cf6/ffffff?text=Design+Patterns",
+                description: "Essential book on software design patterns and architecture."
+            },
+            {
+                id: 23,
+                name: "Clean Code Handbook",
+                category: "books",
+                price: 34.99,
+                rating: 4.9,
+                image: "https://via.placeholder.com/400x300/8b5cf6/ffffff?text=Clean+Code",
+                description: "Handbook for writing clean, maintainable, and efficient code."
+            },
+            {
+                id: 24,
+                name: "Web Development Fundamentals",
+                category: "books",
+                price: 49.99,
+                rating: 4.6,
+                image: "https://via.placeholder.com/400x300/8b5cf6/ffffff?text=Web+Dev",
+                description: "Complete guide to HTML, CSS, and JavaScript for beginners."
+            }
+        ];
+
+        // State
+        let filteredProducts = [...products];
+
+        // DOM Elements
+        const searchInput = document.getElementById('search');
+        const categorySelect = document.getElementById('category');
+        const minPriceInput = document.getElementById('min-price');
+        const maxPriceInput = document.getElementById('max-price');
+        const minRatingSelect = document.getElementById('min-rating');
+        const sortSelect = document.getElementById('sort');
+        const resetBtn = document.getElementById('reset-filters');
+        const productsGrid = document.getElementById('products-grid');
+        const noResults = document.getElementById('no-results');
+
+        // Generate star rating HTML
+        function generateStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 >= 0.5;
+            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+            
+            let stars = '';
+            for (let i = 0; i < fullStars; i++) {
+                stars += '★';
+            }
+            if (hasHalfStar) {
+                stars += '½';
+            }
+            for (let i = 0; i < emptyStars; i++) {
+                stars += '☆';
+            }
+            
+            return stars;
+        }
+
+        // Render products
+        function renderProducts() {
+            if (filteredProducts.length === 0) {
+                productsGrid.innerHTML = '';
+                noResults.style.display = 'block';
+                return;
+            }
+
+            noResults.style.display = 'none';
+            productsGrid.innerHTML = filteredProducts.map(product => `
+                <div class="product-card">
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <div class="product-category">${product.category}</div>
+                        <h3 class="product-name">${product.name}</h3>
+                        <p class="product-description">${product.description}</p>
+                        <div class="product-meta">
+                            <div class="product-price">$${product.price.toFixed(2)}</div>
+                            <div class="product-rating">
+                                ${generateStars(product.rating)}
+                                <span>${product.rating.toFixed(1)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter and sort products
+        function applyFilters() {
+            filteredProducts = [...products];
+
+            // Search filter
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            if (searchTerm) {
+                filteredProducts = filteredProducts.filter(product =>
+                    product.name.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            // Category filter
+            const category = categorySelect.value;
+            if (category !== 'all') {
+                filteredProducts = filteredProducts.filter(product =>
+                    product.category === category
+                );
+            }
+
+            // Price range filter
+            const minPrice = parseFloat(minPriceInput.value) || 0;
+            const maxPrice = parseFloat(maxPriceInput.value) || Infinity;
+            filteredProducts = filteredProducts.filter(product =>
+                product.price >= minPrice && product.price <= maxPrice
+            );
+
+            // Rating filter
+            const minRating = parseFloat(minRatingSelect.value) || 0;
+            filteredProducts = filteredProducts.filter(product =>
+                product.rating >= minRating
+            );
+
+            // Sort
+            const sortBy = sortSelect.value;
+            switch (sortBy) {
+                case 'price-asc':
+                    filteredProducts.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-desc':
+                    filteredProducts.sort((a, b) => b.price - a.price);
+                    break;
+                case 'name-asc':
+                    filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'name-desc':
+                    filteredProducts.sort((a, b) => b.name.localeCompare(a.name));
+                    break;
+                case 'rating-desc':
+                    filteredProducts.sort((a, b) => b.rating - a.rating);
+                    break;
+                case 'rating-asc':
+                    filteredProducts.sort((a, b) => a.rating - b.rating);
+                    break;
+                case 'default':
+                default:
+                    filteredProducts.sort((a, b) => a.id - b.id);
+                    break;
+            }
+
+            renderProducts();
+        }
+
+        // Reset filters
+        function resetFilters() {
+            searchInput.value = '';
+            categorySelect.value = 'all';
+            minPriceInput.value = '';
+            maxPriceInput.value = '';
+            minRatingSelect.value = '0';
+            sortSelect.value = 'default';
+            applyFilters();
+        }
+
+        // Event listeners
+        searchInput.addEventListener('input', applyFilters);
+        categorySelect.addEventListener('change', applyFilters);
+        minPriceInput.addEventListener('input', applyFilters);
+        maxPriceInput.addEventListener('input', applyFilters);
+        minRatingSelect.addEventListener('change', applyFilters);
+        sortSelect.addEventListener('change', applyFilters);
+        resetBtn.addEventListener('click', resetFilters);
+
+        // Initialize
+        renderProducts();
+    </script>
+</body>
+</html>
